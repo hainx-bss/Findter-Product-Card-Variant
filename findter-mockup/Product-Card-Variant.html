@@ -249,7 +249,22 @@
   .preview-option-group .swatch-row.horizontal-scroll .text-overflow{display:none;}
   .preview-option-group .textchip.hidden-overflow{display:none;}
   .textchip.unavailable-grey,.pswatch.unavailable-grey{opacity:.35;cursor:not-allowed;}
-  .textchip.unavailable-cross,.pswatch.unavailable-cross{opacity:.7;text-decoration:line-through;cursor:not-allowed;}
+  .textchip.unavailable-cross{opacity:.7;text-decoration:line-through;cursor:not-allowed;}
+  .pswatch.unavailable-cross{position:relative;opacity:.75;cursor:not-allowed;}
+  .pswatch.unavailable-cross::after{
+    content:"";position:absolute;left:2px;right:2px;top:50%;height:1.5px;
+    background:#303030;transform:rotate(-45deg);border-radius:1px;pointer-events:none;
+  }
+  .soldout-badge{
+    position:absolute;top:10px;left:10px;background:#303030;color:#fff;
+    font-size:11px;font-weight:600;padding:3px 8px;border-radius:4px;z-index:1;
+  }
+  .preview-img.is-sold-out img{opacity:.45;filter:grayscale(.35);}
+  .add-cart.is-sold-out{
+    border-color:var(--border);color:var(--text-faint);background:#fafafa;cursor:not-allowed;
+  }
+  .preview-case{min-width:0;max-width:168px;padding:5px 28px 5px 8px;font-size:12px;}
+  .preview-card-head{gap:8px;}
   .selection-note{font-size:11.5px;color:var(--text-sub);margin-top:8px;min-height:17px;}
   @media (max-width:900px){
     .lay{flex-direction:column}
@@ -695,6 +710,14 @@
     <div class="preview-card">
       <div class="preview-card-head">
         <h3>Preview card</h3>
+        <select class="preview-case" id="previewCase" aria-label="Preview case">
+          <option value="default" selected>Sold-out values</option>
+          <option value="product_sold_out">Product sold out</option>
+          <option value="combo_unavailable">Unavailable combination</option>
+          <option value="all_option_sold_out">All values sold out</option>
+          <option value="long_labels">Long labels</option>
+          <option value="missing_image">Missing swatch image</option>
+        </select>
       </div>
 
       <div class="preview-frame" id="previewFrame"></div>
@@ -731,7 +754,7 @@
       name: 'Size',
       source: 'product_option',
       values: [
-        { title: 'S' }, { title: 'M' }, { title: 'L' }, { title: 'XL' }, { title: 'XXL', extra: true, unavailable: true }, { title: '3XL', extra: true, unavailable: true }
+        { title: 'S' }, { title: 'M' }, { title: 'L' }, { title: 'XL', unavailable: true }, { title: 'XXL', extra: true, unavailable: true }, { title: '3XL', extra: true, unavailable: true }
       ]
     },
     material: {
@@ -814,6 +837,46 @@
   }
   function stockStyle(){
     return document.getElementById('quickStock')?.value || 'Grey out';
+  }
+  function previewCase(){
+    return document.getElementById('previewCase')?.value || 'default';
+  }
+  function previewValueLabel(optKey, value){
+    if(previewCase() !== 'long_labels') return value.title;
+    const labels = {
+      color: { Navy: 'Deep navy midnight', 'Red Wine': 'Red wine holiday edition', Linen: 'Natural linen oatmeal', Black: 'Jet black sold out' },
+      size: { S: 'Small / XS–S', M: 'Medium regular fit', L: 'Large relaxed', XL: 'Extra-long XL sold out' }
+    };
+    return labels[optKey]?.[value.title] || `${value.title} extra-long label`;
+  }
+  function isValueUnavailable(optKey, value){
+    const cse = previewCase();
+    if(cse === 'product_sold_out') return true;
+    if(cse === 'all_option_sold_out' && optKey === 'size') return true;
+    if(cse === 'combo_unavailable' && optKey === 'size' && selectedValues.color === 'Navy' && value.title === 'M') return true;
+    return !!value.unavailable;
+  }
+  function previewValueImage(optKey, value){
+    if(previewCase() === 'missing_image' && optKey === 'color' && value.title === 'Linen') return '';
+    return value.image || '';
+  }
+  function previewCaseNote(){
+    return {
+      default: 'Black (image) and XL (text, turn Size on) are sold out. Switch Unavailable values to Grey out, Hide, or Cross out.',
+      product_sold_out: 'Every variant is sold out. Card shows a Sold out badge and disabled CTA.',
+      combo_unavailable: 'Navy + Medium is not purchasable. Size is previewed here so you can see the combination grey/hide/cross.',
+      all_option_sold_out: 'Every Size value is sold out. Hide removes the Size row; Grey out / Cross out still show the chips.',
+      long_labels: 'Long value labels test overflow (+N vs horizontal scroll). Size is previewed even if Show is off.',
+      missing_image: 'Linen is Image swatch without an image — fallback to the color fill, no empty thumbnail.'
+    }[previewCase()] || '';
+  }
+  function previewVisibleOptions(){
+    const shown = visibleOptions();
+    const needSize = ['combo_unavailable', 'all_option_sold_out', 'long_labels'].includes(previewCase());
+    if(needSize && !shown.some(opt => opt.key === 'size') && VARIANT_CATALOG.size){
+      return shown.concat([{ key: 'size', display: 'Text button', shown: true }]);
+    }
+    return shown;
   }
   function showPreviewAction(message){
     if(!previewAction) return;
@@ -1029,9 +1092,16 @@
     const name = escapeHtml(item.name);
     const image = escapeHtml(item.image);
     const variantLabel = item.variantLabel ? ` <span class="variant-title">${escapeHtml(item.variantLabel)}</span>` : '';
+    const soldOut = !!item.soldOut;
+    const badge = soldOut
+      ? '<span class="soldout-badge">Sold out</span>'
+      : '<span class="sale-badge">Sale</span>';
+    const cta = soldOut
+      ? '<div class="add-cart is-sold-out">Sold out</div>'
+      : '<div class="add-cart">Add to cart</div>';
     return `<div class="preview-product">
-      <div class="preview-img">
-        <span class="sale-badge">Sale</span>
+      <div class="preview-img${soldOut ? ' is-sold-out' : ''}">
+        ${badge}
         <img src="${image}" alt="${name}">
       </div>
       <div class="preview-info">
@@ -1044,7 +1114,7 @@
         </p>
         ${optionsId}
         ${note}
-        <div class="add-cart">Add to cart</div>
+        ${cta}
       </div>
     </div>`;
   }
@@ -1055,7 +1125,17 @@
       .filter(key => VARIANT_CATALOG[key]?.source === 'product_option');
     const preferred = keys.find(key => VARIANT_CATALOG[key].values.some(value => value.image)) || keys[0];
     if(!preferred) return [];
-    return VARIANT_CATALOG[preferred].values.filter(value => !value.unavailable).slice(0, 2);
+    const values = VARIANT_CATALOG[preferred].values;
+    if(previewCase() === 'product_sold_out'){
+      return values.filter(value => !value.extra).slice(0, 2).map(value => ({ ...value, soldOut: true }));
+    }
+    const inStock = values.filter(value => !isValueUnavailable(preferred, value));
+    const soldOut = values.filter(value => isValueUnavailable(preferred, value) && !value.extra);
+    const cards = [];
+    if(inStock[0]) cards.push({ ...inStock[0], soldOut: false });
+    if(soldOut[0]) cards.push({ ...soldOut[0], soldOut: true });
+    else if(inStock[1]) cards.push({ ...inStock[1], soldOut: false });
+    return cards.slice(0, 2);
   }
 
   function renderPreviewFrame(){
@@ -1086,9 +1166,12 @@
       frame.innerHTML = samples.map(value => productCardMarkup({
         name: 'Essential Oversized T-Shirt',
         variantLabel: `· ${value.title}`,
-        image: value.image || 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500&q=80'
+        image: value.image || 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500&q=80',
+        soldOut: value.soldOut
       })).join('');
-      if(note) note.textContent = 'Each variant is listed as its own product card in the grid.';
+      if(note) note.textContent = previewCase() === 'product_sold_out'
+        ? 'Variant-as-product: sold-out variants still list as cards, with Sold out on the card.'
+        : 'Each variant is listed as its own product card. One sample is in stock, one is sold out.';
       return;
     }
     frame.className = 'preview-frame';
@@ -1096,16 +1179,24 @@
       name: 'Essential Oversized T-Shirt',
       image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500&q=80',
       optionsId: 'previewOptions',
-      noteId: 'selectionNote'
+      noteId: 'selectionNote',
+      soldOut: previewCase() === 'product_sold_out'
     });
-    if(note) note.textContent = 'Preview shows the options currently enabled on the product card.';
+    if(note) note.textContent = previewCaseNote();
     renderPreviewOptions();
     updateAvailability();
   }
 
-  function visibleValues(meta){
-    if(stockStyle() === 'Hide') return meta.values.filter(value => !value.unavailable);
-    return meta.values;
+  function visibleValues(opt){
+    const meta = VARIANT_CATALOG[opt.key];
+    const values = meta.values.map(value => ({
+      ...value,
+      label: previewValueLabel(opt.key, value),
+      image: previewValueImage(opt.key, value),
+      unavailable: isValueUnavailable(opt.key, value)
+    }));
+    if(stockStyle() === 'Hide') return values.filter(value => !value.unavailable);
+    return values;
   }
 
   function unavailableClass(value){
@@ -1114,7 +1205,10 @@
   }
 
   function onPreviewValueClick(opt, value){
-    if(value.unavailable) return;
+    if(value.unavailable){
+      showPreviewAction(`${value.label || value.title} is sold out and is not selectable.`);
+      return;
+    }
     selectedValues[opt.key] = value.title;
     const behavior = clickBehavior();
     if(behavior === 'Update image and link'){
@@ -1134,9 +1228,9 @@
     const host = document.getElementById('previewOptions');
     if(!host) return;
     host.innerHTML = '';
-    visibleOptions().forEach(opt => {
+    previewVisibleOptions().forEach(opt => {
       const meta = VARIANT_CATALOG[opt.key];
-      const values = visibleValues(meta);
+      const values = visibleValues(opt);
       if(!values.length) return;
       const group = document.createElement('div');
       group.className = 'preview-option-group';
@@ -1148,7 +1242,8 @@
         values.forEach((value, index) => {
           const swatch = document.createElement('div');
           swatch.className = 'pswatch' + (opt.display === 'Image swatch' && value.image ? ' image' : '') + (value.extra ? ' extra' : '') + (selectedValues[opt.key] === value.title ? ' selected' : '') + unavailableClass(value);
-          swatch.title = value.title;
+          swatch.title = value.unavailable ? `${value.label} · Sold out` : value.label;
+          swatch.setAttribute('aria-disabled', value.unavailable ? 'true' : 'false');
           swatch.dataset.color = value.color || '#d8d3ca';
           if(value.image) swatch.dataset.image = value.image;
           if(opt.display === 'Image swatch' && value.image){
@@ -1170,7 +1265,8 @@
         values.forEach(value => {
           const chip = document.createElement('div');
           chip.className = 'textchip' + (selectedValues[opt.key] === value.title ? ' selected' : '') + unavailableClass(value);
-          chip.textContent = value.title;
+          chip.textContent = value.label;
+          chip.title = value.unavailable ? `${value.label} · Sold out` : value.label;
           chip.dataset.value = value.title;
           chip.addEventListener('click', () => onPreviewValueClick(opt, value));
           row.appendChild(chip);
@@ -1192,8 +1288,8 @@
 
   function updateAvailability(){
     const note = document.getElementById('selectionNote');
-    const shown = visibleOptions().map(opt => {
-      const values = visibleValues(VARIANT_CATALOG[opt.key]);
+    const shown = previewVisibleOptions().map(opt => {
+      const values = visibleValues(opt);
       const selected = selectedValues[opt.key];
       if(values.some(value => value.title === selected)) return selected;
       return values[0]?.title;
@@ -1399,8 +1495,10 @@
 
   document.getElementById('quickOverflow').addEventListener('change', updateOverflowMode);
   document.getElementById('quickStock').addEventListener('change', () => {
-    renderPreviewOptions();
-    updateAvailability();
+    renderPreviewFrame();
+  });
+  document.getElementById('previewCase').addEventListener('change', () => {
+    renderPreviewFrame();
   });
   document.getElementById('quickShape').addEventListener('change', updateSwatchShape);
   document.getElementById('quickClick').addEventListener('change', hidePreviewAction);
