@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900&display=swap" rel="stylesheet">
+<script src="https://cdn.shopify.com/shopifycloud/polaris.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -83,6 +84,15 @@ h1{font-size:20px;font-weight:650;line-height:1.3}
 .dont{color:var(--crit);font-weight:550}
 table.ref td,table.ref th{padding:8px 10px;border-bottom:1px solid var(--bdr);text-align:left;vertical-align:top}
 table.ref{width:100%;border-collapse:collapse}
+pre.code{margin-top:10px;padding:12px;border:1px solid var(--bdr);border-radius:var(--r2);background:var(--sf-act);font:450 12px ui-monospace,monospace;overflow:auto;white-space:pre-wrap}
+.icon-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.icon-search{flex:1;min-width:220px}
+.icon-meta{font-size:12px;color:var(--text2)}
+.icon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:8px}
+.icon-cell{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--bdr);border-radius:var(--r2);background:var(--sf);cursor:pointer;text-align:left;font:450 12px var(--ff);color:var(--text)}
+.icon-cell:hover{background:var(--sf-hov)}
+.icon-cell .nm{font-family:ui-monospace,monospace;font-size:11px}
+.live-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px;border:1px solid var(--bdr);border-radius:var(--r2);background:var(--sf-hov);margin-top:10px}
 @media(max-width:900px){.lay{display:block}.sb{width:100%}.split{grid-template-columns:1fr}.shell{grid-template-columns:1fr}}
 </style>
 </head>
@@ -95,7 +105,11 @@ table.ref{width:100%;border-collapse:collapse}
       <button class="nav-btn" disabled>Search</button>
       <button class="nav-btn act">Filter &amp; Product Grid Design</button>
       <button class="nav-btn" disabled>Settings</button>
+      <a class="nav-btn" href="#icons" style="text-decoration:none">Polaris icons</a>
       <a class="nav-btn" href="Product-Card-Variant.html" style="text-decoration:none">Open variant mockup</a>
+      <a class="nav-btn" href="Mobile-Preview-Layout.html" style="text-decoration:none">Mobile preview layout</a>
+      <a class="nav-btn" href="Mobile-Group-Editor.html" style="text-decoration:none">Mobile group editor</a>
+      <a class="nav-btn" href="Desktop-Group-Editor.html" style="text-decoration:none">Desktop group editor</a>
     </div>
   </aside>
   <main class="main">
@@ -109,7 +123,7 @@ table.ref{width:100%;border-collapse:collapse}
         <table class="ref">
           <tr><th>Use going forward</th><th>Do not copy into new mockups</th></tr>
           <tr>
-            <td>Plain HTML + Polar CSS variables. Inter. Inline Polar SVG. White in-app sidebar 248px. Primary <span class="k">#303030</span>. Cards with <span class="k">--sh3</span>, radius 8px.</td>
+            <td>Plain HTML + Polar CSS variables. Inter. Official <span class="k">s-icon</span> (Polaris CDN) or inline Polar SVG fallback. White in-app sidebar 248px. Primary <span class="k">#303030</span>. Cards with <span class="k">--sh3</span>, radius 8px.</td>
             <td>Tailwind + Font Awesome (Merged, Findter_Filter). Shopify green toggle <span class="k">#008060</span>. Blue toggle <span class="k">#2563eb</span> from Custom Design. Red “TD” logo. System-ui 14px cards with 10px radius from the old variant mockup.</td>
           </tr>
         </table>
@@ -223,15 +237,62 @@ table.ref{width:100%;border-collapse:collapse}
         <p>Page pad 24px. Card pad 16px. Control gap 8px. Section gap 16px. Radius: badge/checkbox 4px, card/input/button 8px, modal 12px. Focus: <span class="k">0 0 0 3px rgba(0,91,211,.2)</span>.</p>
       </div>
 
-      <h2 class="sec">8. Icons</h2>
+      <h2 class="sec" id="icons">8. Icons — official Polaris <span class="k">s-icon</span></h2>
       <div class="card">
-        <p>16×16 Polar SVG, fill currentColor. No Font Awesome on new pages. Logo mark is <strong>Fd</strong> on #303030, 28×28, radius 6px — not a red TD square.</p>
+        <p>Source: <a href="https://shopify.dev/docs/api/app-home/latest/web-components/media-and-visuals/icon#available-icons">App Home Icon — Available icons</a>. Rendered with Shopify’s <span class="k">polaris.js</span> CDN, same script the docs page uses.</p>
+        <p class="fhint" style="margin-top:8px">New App Home / admin mockups: use <span class="k">&lt;s-icon type="…"&gt;</span>. Static HTML that cannot load the CDN may keep 16×16 Polar SVG with <span class="k">fill:currentColor</span>. No Font Awesome. Logo mark stays <strong>Fd</strong> on #303030, 28×28, radius 6px.</p>
+      </div>
+      <div class="card">
+        <h3>Shopify code</h3>
+        <p class="fhint" style="margin-top:4px">Official examples from the Icon docs. Props: <span class="k">type</span>, <span class="k">tone</span> (auto / info / success / warning / critical / neutral / caution), <span class="k">color</span> (base / subdued), <span class="k">size</span> (base / small), <span class="k">interestFor</span>.</p>
+        <div class="live-row">
+          <s-icon type="chevron-down"></s-icon>
+          <s-icon type="home"></s-icon>
+          <s-icon type="order"></s-icon>
+          <s-icon type="product"></s-icon>
+          <s-icon type="settings"></s-icon>
+          <s-icon type="alert-circle" tone="warning"></s-icon>
+          <s-icon type="check-circle" tone="success"></s-icon>
+          <s-icon type="info" tone="info"></s-icon>
+          <s-icon type="search" size="small"></s-icon>
+          <s-icon type="question-circle" color="subdued"></s-icon>
+        </div>
+        <pre class="code">&lt;s-icon type="chevron-down"&gt;&lt;/s-icon&gt;
+
+&lt;s-stack direction="inline" gap="base"&gt;
+  &lt;s-icon type="home"&gt;&lt;/s-icon&gt;
+  &lt;s-icon type="order"&gt;&lt;/s-icon&gt;
+  &lt;s-icon type="product"&gt;&lt;/s-icon&gt;
+  &lt;s-icon type="settings"&gt;&lt;/s-icon&gt;
+&lt;/s-stack&gt;
+
+&lt;s-icon type="alert-circle" tone="warning"&gt;&lt;/s-icon&gt;
+&lt;s-icon type="check-circle" tone="success"&gt;&lt;/s-icon&gt;
+&lt;s-icon type="info" tone="info"&gt;&lt;/s-icon&gt;
+&lt;s-icon type="search" size="small"&gt;&lt;/s-icon&gt;
+&lt;s-icon type="question-circle" color="subdued"&gt;&lt;/s-icon&gt;
+
+&lt;s-button icon="plus"&gt;Add product&lt;/s-button&gt;
+&lt;s-badge tone="success" icon="check-circle"&gt;Active&lt;/s-badge&gt;</pre>
+        <p class="fhint" style="margin-top:8px"><span class="k">type=""</span> hides the icon. <span class="k">type="empty"</span> reserves space. Custom SVG / icon fonts are not supported on <span class="k">s-icon</span>.</p>
+      </div>
+      <div class="card">
+        <h3>Catalog</h3>
+        <p class="fhint" style="margin-top:4px">Click a cell to copy <span class="k">&lt;s-icon type="name"&gt;&lt;/s-icon&gt;</span>.</p>
+        <div class="icon-toolbar">
+          <input class="inp icon-search" id="icon-q" type="search" placeholder="Search icons… e.g. chevron-down">
+          <span class="icon-meta" id="icon-count"></span>
+        </div>
+        <div class="icon-grid" id="icon-grid"></div>
       </div>
 
       <h2 class="sec">9. Sources reviewed</h2>
       <div class="card">
         <table class="ref">
-          <tr><th>Repo</th><th>Took from it</th></tr>
+          <tr><th>Repo / source</th><th>Took from it</th></tr>
+          <tr><td><a href="https://shopify.dev/docs/api/app-home/latest/web-components/media-and-visuals/icon#available-icons">shopify.dev App Home Icon</a></td><td>511 <span class="k">s-icon</span> type names, official HTML, tones/sizes, catalog UI</td></tr>
+          <tr><td><a href="https://shopify.dev/docs/apps/design">App Design Guidelines</a></td><td>Partner/admin visual rules: use Polaris, 13px min body, no custom icon fonts</td></tr>
+          <tr><td><a href="https://polaris.shopify.com">polaris.shopify.com</a> / <a href="https://polaris-react.shopify.com/getting-started">Getting started</a></td><td>Official Partner design system. React kit is deprecated; new work = web components</td></tr>
           <tr><td>NgocDungNguyen/Settings</td><td>Canonical Polar tokens, sidebar, buttons, tables, toggles, hub cards</td></tr>
           <tr><td>Merged / Findter_Filter</td><td>Left config + right storefront preview; filter option field order</td></tr>
           <tr><td>Findter_Custom_Design</td><td>Grid vs filter columns; sticky preview. Restyle controls to Polar, drop blue toggles</td></tr>
@@ -242,5 +303,55 @@ table.ref{width:100%;border-collapse:collapse}
     </div>
   </main>
 </div>
+<script>
+(function () {
+  const grid = document.getElementById('icon-grid');
+  const q = document.getElementById('icon-q');
+  const count = document.getElementById('icon-count');
+  if (!grid || !q || !count) return;
+
+  function codeFor(name) {
+    return '<s-icon type="' + name + '"></s-icon>';
+  }
+
+  function render(icons, query) {
+    const needle = (query || '').trim().toLowerCase();
+    const shown = needle ? icons.filter(function (name) { return name.indexOf(needle) !== -1; }) : icons;
+    count.textContent = shown.length + ' / ' + icons.length;
+    grid.replaceChildren();
+    shown.forEach(function (name) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'icon-cell';
+      btn.title = 'Copy ' + codeFor(name);
+      const icon = document.createElement('s-icon');
+      icon.setAttribute('type', name);
+      const label = document.createElement('span');
+      label.className = 'nm';
+      label.textContent = name;
+      btn.append(icon, label);
+      btn.addEventListener('click', function () {
+        const snippet = codeFor(name);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(snippet);
+        }
+        count.textContent = 'Copied ' + snippet;
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  fetch('polaris-s-icons.json')
+    .then(function (res) { return res.json(); })
+    .then(function (data) {
+      const icons = data.icons || [];
+      render(icons, q.value);
+      q.addEventListener('input', function () { render(icons, q.value); });
+    })
+    .catch(function () {
+      count.textContent = 'Could not load polaris-s-icons.json';
+    });
+})();
+</script>
 </body>
 </html>
