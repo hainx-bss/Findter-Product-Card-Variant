@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Polaris accordion</title>
+    <script src="https://cdn.shopify.com/shopifycloud/polaris-1.js"></script>
+    <style>
+      body {
+        margin: 0;
+        background: #f1f1f1;
+      }
+      .frame {
+        max-width: 640px;
+        margin: 32px auto;
+        padding: 0 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <s-page heading="Accordion">
+        <s-section heading="Store settings">
+          <s-stack gap="base">
+            <s-box border="base" borderRadius="base">
+              <s-clickable
+                command="--toggle"
+                commandFor="shipping-panel"
+                accessibilityLabel="Toggle shipping details"
+                padding="base"
+              >
+                <s-grid gridTemplateColumns="1fr auto" alignItems="center" gap="base">
+                  <s-text type="strong">Shipping</s-text>
+                  <s-icon type="chevron-down"></s-icon>
+                </s-grid>
+              </s-clickable>
+              <s-box id="shipping-panel" padding="base">
+                <s-paragraph>Orders ship within 2 to 4 business days. Free shipping on orders over $50.</s-paragraph>
+              </s-box>
+            </s-box>
+            <s-box border="base" borderRadius="base">
+              <s-clickable
+                command="--toggle"
+                commandFor="returns-panel"
+                accessibilityLabel="Toggle returns details"
+                padding="base"
+              >
+                <s-grid gridTemplateColumns="1fr auto" alignItems="center" gap="base">
+                  <s-text type="strong">Returns</s-text>
+                  <s-icon type="chevron-down"></s-icon>
+                </s-grid>
+              </s-clickable>
+              <s-box id="returns-panel" padding="base" display="none">
+                <s-paragraph>Returns are accepted within 30 days. Items must be unused and in original packaging.</s-paragraph>
+              </s-box>
+            </s-box>
+          </s-stack>
+        </s-section>
+      </s-page>
+    </div>
+  </body>
+</html>

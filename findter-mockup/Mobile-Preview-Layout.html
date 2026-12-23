@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Findter – Mobile preview layout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ff:'Inter',-apple-system,BlinkMacSystemFont,'San Francisco','Segoe UI',sans-serif;
+  --bg:rgba(241,241,241,1);--sf:#fff;--sf-hov:rgba(247,247,247,1);--sf-act:rgba(243,243,243,1);
+  --fill:#303030;--text:rgba(48,48,48,1);--text2:rgba(97,97,97,1);--textd:rgba(181,181,181,1);
+  --lnk:rgba(0,91,211,1);--bdr:rgba(227,227,227,1);--r2:8px;
+  --sh3:0px 4px 6px -2px rgba(26,26,26,.2);
+  --shbtn:0px -1px 0px 0px #b5b5b5 inset,0px 0px 0px 1px rgba(0,0,0,.1) inset,0px .5px 0px 1.5px #fff inset;
+  --shbtnp:0px -1px 0px 1px rgba(0,0,0,.8) inset,0px 0px 0px 1px rgba(48,48,48,1) inset,0px .5px 0px 1.5px rgba(255,255,255,.25) inset;
+  --info-bg:#e8f4fe;--info-bdr:rgba(0,91,211,.2);--info-text:#003d9c;
+  --warn-bg:#fff7df;--warn-bdr:#f0d488;--warn-text:#8a6412;
+  --ok:#0f7a3d;--bad:#b3401f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;font-family:var(--ff);background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;font-weight:450}
+a{color:var(--lnk)}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 20px 80px}
+h1{font-size:20px;font-weight:650;margin:0 0 6px}
+.lead{color:var(--text2);margin:0 0 16px;max-width:760px}
+.bnr{background:var(--info-bg);border:1px solid var(--info-bdr);color:var(--info-text);border-radius:var(--r2);padding:12px 16px;margin-bottom:12px}
+.warn{background:var(--warn-bg);border:1px solid var(--warn-bdr);color:var(--warn-text);border-radius:var(--r2);padding:12px 16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.card{background:var(--sf);border-radius:var(--r2);box-shadow:var(--sh3);padding:16px;margin-bottom:12px}
+.card h2{font-size:13px;font-weight:650;margin:0 0 8px}
+.card p,.card li{color:var(--text2);font-size:13px}
+.card ul{margin:8px 0;padding-left:18px}
+.k{font-family:ui-monospace,monospace;font-size:11px;background:var(--sf-act);padding:1px 5px;border-radius:4px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.seg button{
+  border:0;background:var(--sf);box-shadow:var(--shbtn);border-radius:var(--r2);
+  height:32px;padding:0 10px;font:550 12px var(--ff);color:var(--text);cursor:pointer
+}
+.seg button[aria-pressed="true"]{background:var(--fill);color:#fff;box-shadow:var(--shbtnp)}
+.badge{display:inline-flex;padding:1px 7px;border-radius:4px;font-size:11px;font-weight:650}
+.badge.bad{background:#fee9e5;color:var(--bad)}
+.badge.ok{background:#eefbf1;color:var(--ok)}
+.phone{
+  width:340px;height:680px;margin:0 auto;background:#111;border-radius:28px;
+  padding:12px 10px 16px;box-shadow:var(--sh3)
+}
+.notch{height:18px;display:flex;align-items:center;justify-content:center;color:#888;font-size:10px;letter-spacing:.04em}
+.screen{height:calc(100% - 18px);background:var(--bg);border-radius:18px;overflow:hidden;position:relative}
+.admin-head{background:var(--sf);border-bottom:1px solid var(--bdr);padding:10px 12px;display:flex;justify-content:space-between;align-items:center}
+.admin-head b{font-size:13px}
+.save{border:0;background:var(--fill);color:#fff;border-radius:6px;height:28px;padding:0 10px;font:550 12px var(--ff);box-shadow:var(--shbtnp)}
+.pane-label{font-size:10px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--text2);margin:0 0 8px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--bdr)}
+.row:first-of-type{border-top:0}
+.tgl{width:40px;height:22px;border-radius:11px;background:#ccc;border:0;position:relative;flex-shrink:0}
+.tgl.on{background:var(--fill)}
+.tgl::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff}
+.tgl.on::after{left:20px}
+.pcard{border:1px solid var(--bdr);border-radius:10px;overflow:hidden;background:#fff;margin-bottom:10px}
+.pcard .img{height:210px;background:#d8d3ca url('https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&q=80') center/cover}
+.pcard .info{padding:10px}
+.pcard .name{font-weight:650;margin:0 0 2px}
+.pcard .price{color:#e0432b;font-weight:650}
+.sw{display:flex;gap:6px;margin-top:8px}
+.dot{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px var(--bdr)}
+.hint{font-size:11px;color:var(--text2);padding:8px 10px}
+
+/* A: three nested vertical scrolls */
+.mode-a{height:100%;overflow:auto}
+.mode-a .settings,.mode-a .preview{margin:10px;background:var(--sf);border-radius:10px;padding:12px}
+.mode-a .settings{height:58%;overflow:auto}
+.mode-a .preview{height:70%;overflow:auto}
+
+/* B: body locked, two panes only */
+.mode-b{height:100%;display:flex;flex-direction:column;overflow:hidden}
+.mode-b .settings{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px}
+.mode-b .preview{flex:0 0 42%;min-height:180px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px;border-top:1px solid var(--bdr);background:var(--sf)}
+
+/* C: tabs, one scroller */
+.mode-c{height:100%;display:flex;flex-direction:column;overflow:hidden}
+.mode-c .tabs{display:flex;background:var(--sf);border-bottom:1px solid var(--bdr)}
+.mode-c .tabs button{flex:1;border:0;background:0;padding:10px;font:450 13px var(--ff);color:var(--text2);border-bottom:2px solid transparent}
+.mode-c .tabs button[aria-selected="true"]{color:var(--text);font-weight:650;border-bottom-color:var(--fill)}
+.mode-c .panel{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px;display:none}
+.mode-c .panel.on{display:block}
+
+/* D: canvas + settings sheet */
+.mode-d{height:100%;display:flex;flex-direction:column;overflow:hidden}
+.mode-d .canvas{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px;background:#ececec}
+.mode-d .sheet{flex:0 0 36%;min-height:140px;background:var(--sf);border-radius:14px 14px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.08);overflow:auto;overscroll-behavior:contain;padding:0 12px 12px}
+.mode-d .grab{height:22px;display:flex;align-items:center;justify-content:center;position:sticky;top:0;background:var(--sf)}
+.mode-d .grab span{width:36px;height:4px;border-radius:2px;background:#d4d4d4}
+.hidden{display:none !important}
+@media (max-width:900px){
+  .grid{grid-template-columns:1fr}
+  .phone{margin-top:8px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Mobile: settings + preview, không lẫn scroll</h1>
+  <p class="lead">Vấn đề không phải “thiếu scroll riêng”, mà là <b>ba lớp scroll dọc lồng nhau</b> (trang + customization + preview). Ngón tay không biết pane nào nhận gesture → nhảy pane.</p>
+  <div class="warn">Polaris <span class="k">Scrollable</span> chỉ dùng cho văn bản dài (TOS), không dùng cho settings hành động. Theme editor mobile: canvas luôn thấy, settings trong compact sheet — không stack 3 scroller.</div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Verdict</h2>
+        <p><b>Chọn pattern B (two panes, khóa scroll trang)</b> cho Product grid design: merchant vừa sửa vừa thấy card. Tối đa 2 scroller dọc; <span class="k">html/body không scroll</span>.</p>
+        <p>Đổi sang D nếu muốn preview-first như Online Store Editor. Đổi sang C nếu không cần thấy preview lúc chỉnh.</p>
+      </div>
+      <div class="card">
+        <h2>Findings</h2>
+        <ul>
+          <li><b>Scroll chaining</b> là hành vi mặc định: hết pane trong thì scroll cha. MDN <span class="k">overscroll-behavior: contain</span> chặn chaining, nhưng không sửa hit-testing khi 3 pane chồng.</li>
+          <li>Polaris App settings: desktop 2 cột, mobile <b>stack 1 cột, 1 page scroll</b> — không split height 50/50.</li>
+          <li>Polaris Scrollable: “never for instructional or action-oriented text”.</li>
+          <li>Shopify Online Store Editor mobile (changelog 17/6/2026): canvas visible; settings mở compact sheet, không che store.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>So sánh</h2>
+        <p><span class="badge bad">A Fail</span> 3 scroll — as-is của bạn.</p>
+        <p><span class="badge ok">B Meet</span> 2 pane, body locked, live preview. Recommend.</p>
+        <p><span class="badge ok">C Meet</span> Tab Customize | Preview — an toàn, mất live preview.</p>
+        <p><span class="badge ok">D Meet</span> Canvas + sheet — giống theme editor; settings hẹp hơn.</p>
+      </div>
+      <div class="card">
+        <h2>Thử trên điện thoại giả</h2>
+        <p>Vuốt phần customization rồi vuốt preview. A sẽ nhảy pane. B/C/D giữ gesture trong pane đang chạm.</p>
+        <div class="seg" id="modes" role="tablist">
+          <button type="button" data-mode="a" aria-pressed="true">A Nested (lỗi)</button>
+          <button type="button" data-mode="b" aria-pressed="false">B Split khóa</button>
+          <button type="button" data-mode="c" aria-pressed="false">C Tabs</button>
+          <button type="button" data-mode="d" aria-pressed="false">D Sheet</button>
+        </div>
+      </div>
+      <p><a href="Product-Card-Variant.html">← Product card variant mockup</a> · <a href="Findter-Style-Guide.html">Style guide</a> · <a href="Mobile-Group-Editor.html">Mobile group editor</a></p>
+    </div>
+
+    <div>
+      <div class="phone" aria-label="Mobile layout demo">
+        <div class="notch">Findter admin · 390pt</div>
+        <div class="screen" id="screen"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const settingsRows = [
+  ['Product card variants', 'On'],
+  ['Show each variant as its own product', 'Off'],
+  ['Color display', 'Image swatch'],
+  ['Size display', 'Text button'],
+  ['Material', 'Hidden'],
+  ['Swatch shape', 'Circle'],
+  ['Click behavior', 'Update image'],
+  ['Overflow', 'Show +N more'],
+  ['Unavailable values', 'Grey out'],
+  ['Preview case', 'Sold-out values']
+];
+
+function settingsHTML(extraRows = 8){
+  const more = Array.from({length: extraRows}, (_, i) => `<div class="row"><div><div class="flbl">Extra setting ${i + 1}</div><div class="fhint">Enough height to force inner scroll</div></div><button class="tgl${i % 2 ? ' on' : ''}" type="button"></button></div>`);
+  const core = settingsRows.map((row, i) => `<div class="row"><div><div class="flbl">${row[0]}</div><div class="fhint">${row[1]}</div></div><button class="tgl${i === 0 ? ' on' : ''}" type="button"></button></div>`).join('');
+  return `<div class="pane-label">Customization</div>${core}${more.join('')}`;
+}
+
+function previewHTML(){
+  return `<div class="pane-label">Preview card</div>
+    ${[1,2].map(n => `<div class="pcard"><div class="img"></div><div class="info"><p class="name">Essential Oversized T-Shirt ${n === 2 ? '· Black' : ''}</p><p class="price">$49.00</p><div class="sw"><span class="dot" style="background:#1c2b3a"></span><span class="dot" style="background:#8a1f1f"></span><span class="dot" style="background:#d8d3ca"></span></div></div></div>`).join('')}
+    <p class="hint">Vuốt trong khung này. Nếu nhảy lên settings hoặc cả trang — đó là scroll chaining.</p>`;
+}
+
+function render(mode){
+  const screen = document.getElementById('screen');
+  if(mode === 'a'){
+    screen.innerHTML = `<div class="mode-a"><div class="admin-head"><b>Product grid design</b><button class="save" type="button">Save</button></div>
+      <div class="settings">${settingsHTML()}</div>
+      <div class="preview">${previewHTML()}</div>
+      <p class="hint">Scroll trang (xám) vẫn chạy khi hết pane — 3 lớp.</p></div>`;
+    return;
+  }
+  if(mode === 'b'){
+    screen.innerHTML = `<div class="mode-b"><div class="admin-head"><b>Product grid design</b><button class="save" type="button">Save</button></div>
+      <div class="settings">${settingsHTML()}</div>
+      <div class="preview">${previewHTML()}</div></div>`;
+    return;
+  }
+  if(mode === 'c'){
+    screen.innerHTML = `<div class="mode-c"><div class="admin-head"><b>Product grid design</b><button class="save" type="button">Save</button></div>
+      <div class="tabs" role="tablist">
+        <button type="button" data-tab="customize" aria-selected="true">Customize</button>
+        <button type="button" data-tab="preview" aria-selected="false">Preview</button>
+      </div>
+      <div class="panel on" data-panel="customize">${settingsHTML(12)}</div>
+      <div class="panel" data-panel="preview">${previewHTML()}</div></div>`;
+    screen.querySelectorAll('.tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        screen.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+        screen.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.dataset.panel === btn.dataset.tab));
+      });
+    });
+    return;
+  }
+  screen.innerHTML = `<div class="mode-d"><div class="admin-head"><b>Product grid design</b><button class="save" type="button">Save</button></div>
+    <div class="canvas">${previewHTML()}</div>
+    <div class="sheet"><div class="grab"><span></span></div>${settingsHTML(6)}</div></div>`;
+}
+
+document.getElementById('modes').addEventListener('click', event => {
+  const btn = event.target.closest('button[data-mode]');
+  if(!btn) return;
+  document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+  render(btn.dataset.mode);
+});
+render('a');
+</script>
+</body>
+</html>
