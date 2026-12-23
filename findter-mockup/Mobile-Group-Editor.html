@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Findter – Mobile group editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ff:'Inter',-apple-system,BlinkMacSystemFont,'San Francisco','Segoe UI',sans-serif;
+  --bg:rgba(241,241,241,1);--sf:#fff;--sf-hov:rgba(247,247,247,1);--sf-act:rgba(243,243,243,1);
+  --fill:#303030;--text:rgba(48,48,48,1);--text2:rgba(97,97,97,1);--textd:rgba(181,181,181,1);
+  --lnk:rgba(0,91,211,1);--bdr:rgba(227,227,227,1);--crit:rgba(181,38,11,1);
+  --r1:4px;--r2:8px;
+  --sh3:0px 4px 6px -2px rgba(26,26,26,.2);
+  --shbtn:0px -1px 0px 0px #b5b5b5 inset,0px 0px 0px 1px rgba(0,0,0,.1) inset,0px .5px 0px 1.5px #fff inset;
+  --shbtnp:0px -1px 0px 1px rgba(0,0,0,.8) inset,0px 0px 0px 1px rgba(48,48,48,1) inset,0px .5px 0px 1.5px rgba(255,255,255,.25) inset;
+  --info-bg:#e8f4fe;--info-bdr:rgba(0,91,211,.2);--info-text:#003d9c;
+  --warn-bg:#fff7df;--warn-bdr:#f0d488;--warn-text:#8a6412;
+  --ok:#0f7a3d;--bad:#b3401f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;font-family:var(--ff);background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;font-weight:450}
+a{color:var(--lnk)}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 20px 80px}
+h1{font-size:20px;font-weight:650;margin:0 0 6px}
+.lead{color:var(--text2);margin:0 0 16px;max-width:760px}
+.bnr{background:var(--info-bg);border:1px solid var(--info-bdr);color:var(--info-text);border-radius:var(--r2);padding:12px 16px;margin-bottom:12px}
+.warn{background:var(--warn-bg);border:1px solid var(--warn-bdr);color:var(--warn-text);border-radius:var(--r2);padding:12px 16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.card{background:var(--sf);border-radius:var(--r2);box-shadow:var(--sh3);padding:16px;margin-bottom:12px}
+.card h2{font-size:13px;font-weight:650;margin:0 0 8px}
+.card p,.card li{color:var(--text2);font-size:13px}
+.card ul{margin:8px 0;padding-left:18px}
+.k{font-family:ui-monospace,monospace;font-size:11px;background:var(--sf-act);padding:1px 5px;border-radius:var(--r1)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.seg button{
+  border:0;background:var(--sf);box-shadow:var(--shbtn);border-radius:var(--r2);
+  height:32px;padding:0 10px;font:550 12px var(--ff);color:var(--text);cursor:pointer
+}
+.seg button[aria-pressed="true"]{background:var(--fill);color:#fff;box-shadow:var(--shbtnp)}
+.badge{display:inline-flex;padding:1px 7px;border-radius:var(--r1);font-size:11px;font-weight:650}
+.badge.bad{background:#fee9e5;color:var(--bad)}
+.badge.ok{background:#eefbf1;color:var(--ok)}
+.ic{width:16px;height:16px;fill:currentColor;display:block;flex-shrink:0}
+.phone{
+  width:340px;height:720px;margin:0 auto;background:#111;border-radius:28px;
+  padding:12px 10px 16px;box-shadow:var(--sh3)
+}
+.notch{height:18px;display:flex;align-items:center;justify-content:center;color:#888;font-size:10px;letter-spacing:.04em}
+.screen{height:calc(100% - 18px);background:var(--bg);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.app-top{background:#1a1a1a;color:#fff;padding:8px 10px;display:flex;align-items:center;gap:8px}
+.app-top .search{flex:1;height:28px;border:0;border-radius:8px;background:#303030;color:#fff;padding:0 10px;font:450 12px var(--ff)}
+.page-hd{background:var(--sf);padding:10px 12px;border-bottom:1px solid var(--bdr)}
+.page-hd .app{font-size:12px;color:var(--text2)}
+.page-hd h3{margin:2px 0 0;font-size:16px;font-weight:650}
+.page-hd .hint{font-size:12px;color:var(--text2)}
+.sheet-hd{background:var(--sf);padding:10px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bdr)}
+.sheet-hd b{font-size:13px}
+.body{flex:1;min-height:0;overflow:auto;padding:12px}
+.foot{background:var(--sf);border-top:1px solid var(--bdr);padding:10px 12px;display:flex;justify-content:flex-end;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:var(--r2);font:550 13px var(--ff);cursor:pointer}
+.btn-s{background:var(--sf);color:var(--text);box-shadow:var(--shbtn)}
+.btn-p{background:var(--fill);color:#fff;box-shadow:var(--shbtnp)}
+.btn-plain{background:transparent;color:var(--text);box-shadow:none;padding:0 4px}
+.ibtn{width:32px;height:32px;border:0;border-radius:var(--r2);background:var(--sf);box-shadow:var(--shbtn);color:var(--text2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.ibtn.ghost{box-shadow:none;background:transparent}
+.check{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:var(--text)}
+.gcard{background:var(--sf);border-radius:var(--r2);box-shadow:var(--sh3);padding:12px;margin-bottom:10px}
+.add-group{width:100%;justify-content:flex-start}
+.err{color:var(--crit);font-size:12px;margin-top:4px;display:flex;align-items:center;gap:4px}
+.lbl{font-size:12px;font-weight:550}
+.cnt{font-size:11px;color:var(--text2)}
+.fld{width:100%;height:32px;border:1px solid var(--bdr);border-radius:var(--r2);padding:0 10px;font:450 13px var(--ff);background:var(--sf);color:var(--text)}
+.fld.bad{border-color:var(--crit)}
+.fld-count{position:relative}
+.fld-count .fld{padding-right:40px}
+.fld-count .cnt{position:absolute;right:8px;top:50%;transform:translateY(-50%);pointer-events:none}
+.thumb{width:40px;height:40px;border-radius:var(--r2);border:1px solid var(--bdr);background:#efe8df;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.val{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--bdr);border-radius:var(--r2);background:var(--sf-hov);margin-top:8px}
+.val .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hidden{display:none !important}
+
+/* A as-is: squeeze */
+.a-media{display:flex;justify-content:center;gap:8px;margin-bottom:10px}
+.a-row{display:flex;align-items:center;gap:6px}
+.a-row .fld{min-width:0;flex:1;padding-right:42px}
+.a-count{position:relative;flex:1;min-width:0}
+.a-count .cnt{position:absolute;right:8px;top:8px;pointer-events:none}
+.a-val{overflow-x:auto}
+
+/* B stack */
+.b-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.b-name{margin-bottom:8px}
+.b-name .lbl,.c-bar .lbl{display:block;margin-bottom:4px}
+.b-img{display:flex;align-items:center;gap:8px;margin:10px 0}
+
+/* C overflow */
+.c-bar{display:flex;align-items:flex-start;gap:6px}
+.c-bar .fld-wrap{flex:1;min-width:0}
+.menu{position:absolute;right:12px;margin-top:4px;background:var(--sf);border-radius:var(--r2);box-shadow:var(--sh3);padding:4px;z-index:2;min-width:160px}
+.menu button{width:100%;justify-content:flex-start;height:32px}
+.rel{position:relative}
+
+/* D: Chevron, Image, Textbox, Menu */
+.d-row{display:flex;align-items:center;gap:6px}
+.d-row .fld-wrap{flex:1;min-width:0}
+.d-row .thumb-btn{width:32px;height:32px;padding:0;border:1px solid var(--bdr);border-radius:var(--r2);background:#efe8df;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.d-row .thumb-btn .ic{width:14px;height:14px}
+
+@media (max-width:900px){
+  .grid{grid-template-columns:1fr}
+  .phone{margin-top:8px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Mobile: Merged group editor</h1>
+  <p class="lead">Case D: đúng 4 control — Chevron, Image, Textbox, Menu. A/B/C giữ để so. Label merchant English.</p>
+  <div class="bnr">D: một hàng <span class="k">▼</span> <span class="k">image</span> <span class="k">textbox</span> <span class="k">⋯</span>. Counter <span class="k">n/40</span> nằm trong field (Polaris maxLength). Error dưới field. Menu: Change image, Delete group.</div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Chế độ</h2>
+        <div class="seg" id="modes" role="tablist">
+          <button type="button" data-mode="d" aria-pressed="true">D Chevron + Image + Field + Menu</button>
+          <button type="button" data-mode="a" aria-pressed="false">A As-is</button>
+          <button type="button" data-mode="b" aria-pressed="false">B Stack</button>
+          <button type="button" data-mode="c" aria-pressed="false">C Overflow</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Đang xem</h2>
+        <p id="mode-note"><span class="badge ok">D Meet</span> Chevron, Image, Textbox, Menu. Không có delete icon riêng — xóa nằm trong menu.</p>
+      </div>
+      <div class="card">
+        <h2>Thử trên phone giả</h2>
+        <ul>
+          <li>Gõ tên nhóm — lỗi <span class="k">Group name is required</span> tắt khi có text.</li>
+          <li>Bấm chevron — ẩn/hiện values.</li>
+          <li>B — Change image đổi thumb. Add values thêm row full width.</li>
+          <li>C — menu <span class="k">⋯</span> chứa Change image / Delete group.</li>
+          <li>D — bấm ảnh hoặc menu → Change image. ⋯ → Delete group.</li>
+        </ul>
+      </div>
+      <p>
+        <a href="Mobile-Preview-Layout.html">← Mobile preview layout</a>
+        · <a href="Desktop-Group-Editor.html">Desktop group editor</a>
+        · <a href="Findter-Style-Guide.html">Style guide</a>
+      </p>
+    </div>
+
+    <div>
+      <div class="phone" aria-label="Mobile group editor demo">
+        <div class="notch">Findter admin · 390pt</div>
+        <div class="screen">
+          <div class="app-top">
+            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.75A.75.75 0 0 1 3.75 4h12.5a.75.75 0 0 1 0 1.5H3.75A.75.75 0 0 1 3 4.75Zm0 5A.75.75 0 0 1 3.75 9h12.5a.75.75 0 0 1 0 1.5H3.75A.75.75 0 0 1 3 9.75Zm0 5a.75.75 0 0 1 .75-.75h12.5a.75.75 0 0 1 0 1.5H3.75a.75.75 0 0 1-.75-.75Z"/></svg>
+            <input class="search" value="Search" readonly>
+          </div>
+          <div class="page-hd">
+            <div class="app">Findter Filter &amp; Search</div>
+            <h3>Filter option</h3>
+            <div class="hint">Filter set guidelines here</div>
+          </div>
+          <div class="sheet-hd">
+            <b>test11111</b>
+            <button class="ibtn ghost" type="button" title="Close" aria-label="Close">
+              <svg class="ic" viewBox="0 0 20 20"><path d="m11.06 10 3.22-3.22a.75.75 0 0 0-1.06-1.06L10 8.94 6.78 5.72a.75.75 0 0 0-1.06 1.06L8.94 10l-3.22 3.22a.75.75 0 1 0 1.06 1.06L10 11.06l3.22 3.22a.75.75 0 1 0 1.06-1.06L11.06 10Z"/></svg>
+            </button>
+          </div>
+          <div class="body">
+            <label class="check"><input type="checkbox"> Hidden Merged Group Values</label>
+            <div class="gcard" id="group-card"></div>
+            <button class="btn btn-s add-group" type="button">+ Add Group</button>
+          </div>
+          <div class="foot">
+            <button class="btn btn-s" type="button">Cancel</button>
+            <button class="btn btn-p" type="button">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const ic = {
+  chev: '<svg class="ic" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z"/></svg>',
+  chevUp: '<svg class="ic" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M14.78 12.78a.75.75 0 0 1-1.06 0L10 9.06l-3.72 3.72a.75.75 0 1 1-1.06-1.06l4.25-4.25a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06Z"/></svg>',
+  trash: '<svg class="ic" viewBox="0 0 20 20"><path d="M14 4h3a1 1 0 0 1 0 2h-1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6H3a1 1 0 0 1 0-2h3V2.5A1.5 1.5 0 0 1 7.5 1h5A1.5 1.5 0 0 1 14 2.5V4ZM8.5 2.5v1.5h3V2.5h-3ZM6 6v10h8V6H6Z"/></svg>',
+  plus: '<svg class="ic" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M17 10a.75.75 0 0 1-.75.75h-5.5v5.5a.75.75 0 0 1-1.5 0v-5.5h-5.5a.75.75 0 0 1 0-1.5h5.5v-5.5a.75.75 0 0 1 1.5 0v5.5h5.5A.75.75 0 0 1 17 10Z"/></svg>',
+  image: '<svg class="ic" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.5 3A1.5 1.5 0 0 0 3 4.5v11A1.5 1.5 0 0 0 4.5 17h11a1.5 1.5 0 0 0 1.5-1.5v-11A1.5 1.5 0 0 0 15.5 3h-11Zm8.2 5.3a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4ZM5 14.25l2.6-3.12 2.1 1.68L13 9.5l2 2.4v2.35H5Z"/></svg>',
+  upload: '<svg class="ic" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 3.5a.75.75 0 0 1 .75.75v7.19l2.22-2.22a.75.75 0 1 1 1.06 1.06l-3.5 3.5a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 1 1 1.06-1.06l2.22 2.22V4.25A.75.75 0 0 1 10 3.5ZM4 14.5A1.5 1.5 0 0 1 5.5 13h9a1.5 1.5 0 0 1 1.5 1.5v.5A1.5 1.5 0 0 1 14.5 16.5h-9A1.5 1.5 0 0 1 4 15v-.5Z"/></svg>',
+  drag: '<svg class="ic" viewBox="0 0 20 20"><path d="M7 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3ZM13 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3ZM7 8.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3ZM13 8.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3ZM7 15a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3ZM13 15a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/></svg>',
+  alert: '<svg class="ic" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm.75 4.75a.75.75 0 0 0-1.5 0v4.5a.75.75 0 0 0 1.5 0v-4.5Zm0 7a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Z"/></svg>',
+  more: '<svg class="ic" viewBox="0 0 20 20"><path d="M6 10a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm5.5 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm4 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/></svg>'
+};
+
+const notes = {
+  a: '<span class="badge bad">A Fail</span> Chevron + field + 0/40 + delete một hàng. Value “Flower” overflow ngang.',
+  b: '<span class="badge ok">B Meet</span> Toolbar (chevron / delete) → field full width → thumb + Change image → value rows.',
+  c: '<span class="badge ok">C Meet</span> Field full width. Ảnh và Delete group nằm trong menu ⋯.',
+  d: '<span class="badge ok">D Meet</span> Chevron, Image, Textbox, Menu trên một hàng. Counter n/40 trong field (Polaris default). Menu: Change image / Delete group.'
+};
+
+const state = {
+  mode: 'd',
+  name: '',
+  open: true,
+  image: 0,
+  menu: false,
+  values: ['Flower']
+};
+const thumbs = ['#efe8df', '#e8eef6', '#efe8f4'];
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, function (ch) {
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]);
+  });
+}
+
+function valuesHtml(scroll) {
+  if (!state.open) return '';
+  const rows = state.values.map(function (name, i) {
+    return '<div class="val"><span aria-hidden="true">' + ic.drag + '</span><span class="name">' + escapeHtml(name) + '</span><button class="ibtn ghost" type="button" data-del-val="' + i + '" aria-label="Remove value">' + ic.trash + '</button></div>';
+  }).join('');
+  return '<div class="' + (scroll ? 'a-val' : '') + '">' + rows + '</div>' +
+    '<button class="btn btn-plain" type="button" id="add-val" style="margin-top:8px">' + ic.plus + ' Add values</button>';
+}
+
+function errorHtml() {
+  if (state.name.trim()) return '';
+  return '<div class="err">' + ic.alert + ' Group name is required</div>';
+}
+
+function field(cls) {
+  const bad = state.name.trim() ? '' : ' bad';
+  return '<input class="fld' + bad + ' ' + (cls || '') + '" id="gname" maxlength="40" placeholder="Enter group name" value="' + escapeHtml(state.name) + '">';
+}
+
+function fieldWithCount(cls) {
+  return '<div class="fld-count">' + field(cls) + '<span class="cnt">' + state.name.length + '/40</span></div>';
+}
+
+function renderA() {
+  return '<div class="a-media">' +
+    '<span class="thumb" style="background:' + thumbs[state.image] + '">' + ic.image + '</span>' +
+    '<button class="ibtn" type="button" id="chg-img" aria-label="Change image">' + ic.upload + '</button>' +
+    '</div>' +
+    '<div class="a-row">' +
+      '<button class="ibtn ghost" type="button" id="tog" aria-label="Collapse group">' + (state.open ? ic.chev : ic.chevUp) + '</button>' +
+      '<div class="a-count">' + field() + '<span class="cnt">' + state.name.length + '/40</span></div>' +
+      '<button class="ibtn ghost" type="button" aria-label="Delete group">' + ic.trash + '</button>' +
+    '</div>' + errorHtml() + valuesHtml(true);
+}
+
+function renderB() {
+  return '<div class="b-bar">' +
+      '<button class="ibtn ghost" type="button" id="tog" aria-label="Collapse group">' + (state.open ? ic.chev : ic.chevUp) + '</button>' +
+      '<button class="ibtn ghost" type="button" aria-label="Delete group">' + ic.trash + '</button>' +
+    '</div>' +
+    '<div class="b-name"><label class="lbl" for="gname">Group name</label>' +
+    fieldWithCount() + errorHtml() + '</div>' +
+    '<div class="b-img"><span class="thumb" style="background:' + thumbs[state.image] + '">' + ic.image + '</span>' +
+      '<button class="btn btn-s" type="button" id="chg-img">Change image</button></div>' +
+    valuesHtml(false);
+}
+
+function renderC() {
+  return '<div class="c-bar rel">' +
+      '<button class="ibtn ghost" type="button" id="tog" aria-label="Collapse group">' + (state.open ? ic.chev : ic.chevUp) + '</button>' +
+      '<div class="fld-wrap"><label class="lbl" for="gname">Group name</label>' +
+      fieldWithCount() + errorHtml() + '</div>' +
+      '<button class="ibtn" type="button" id="more" aria-label="More actions">' + ic.more + '</button>' +
+      (state.menu ? '<div class="menu" id="menu"><button class="btn btn-plain" type="button" id="chg-img">' + ic.upload + ' Change image</button><button class="btn btn-plain" type="button">' + ic.trash + ' Delete group</button></div>' : '') +
+    '</div>' + valuesHtml(false);
+}
+
+function renderD() {
+  return '<div class="rel">' +
+    '<div class="d-row">' +
+      '<button class="ibtn ghost" type="button" id="tog" aria-label="Collapse group">' + (state.open ? ic.chev : ic.chevUp) + '</button>' +
+      '<button class="thumb-btn" type="button" id="chg-img" aria-label="Group image" style="background:' + thumbs[state.image] + '">' + ic.image + '</button>' +
+      '<div class="fld-wrap">' + fieldWithCount() + '</div>' +
+      '<button class="ibtn" type="button" id="more" aria-label="More actions">' + ic.more + '</button>' +
+    '</div>' +
+    errorHtml() +
+    (state.menu ? '<div class="menu" id="menu"><button class="btn btn-plain" type="button" id="chg-img-menu">' + ic.upload + ' Change image</button><button class="btn btn-plain" type="button">' + ic.trash + ' Delete group</button></div>' : '') +
+    '</div>' + valuesHtml(false);
+}
+
+function render() {
+  const card = document.getElementById('group-card');
+  const view = {a: renderA, b: renderB, c: renderC, d: renderD};
+  card.innerHTML = (view[state.mode] || renderD)();
+  document.getElementById('mode-note').innerHTML = notes[state.mode];
+  bind();
+}
+
+function bind() {
+  const input = document.getElementById('gname');
+  if (input) input.addEventListener('input', function () {
+    state.name = input.value.slice(0, 40);
+    render();
+    const next = document.getElementById('gname');
+    if (next) { next.focus(); next.setSelectionRange(state.name.length, state.name.length); }
+  });
+  const tog = document.getElementById('tog');
+  if (tog) tog.addEventListener('click', function () { state.open = !state.open; render(); });
+  function cycleImage() {
+    state.image = (state.image + 1) % thumbs.length;
+    state.menu = false;
+    render();
+  }
+  const img = document.getElementById('chg-img');
+  if (img) img.addEventListener('click', cycleImage);
+  const imgMenu = document.getElementById('chg-img-menu');
+  if (imgMenu) imgMenu.addEventListener('click', cycleImage);
+  const add = document.getElementById('add-val');
+  if (add) add.addEventListener('click', function () {
+    state.values.push('Value ' + (state.values.length + 1));
+    render();
+  });
+  document.querySelectorAll('#group-card [data-del-val]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.values.splice(Number(btn.getAttribute('data-del-val')), 1);
+      render();
+    });
+  });
+  const more = document.getElementById('more');
+  if (more) more.addEventListener('click', function () { state.menu = !state.menu; render(); });
+}
+
+document.getElementById('modes').addEventListener('click', function (e) {
+  const btn = e.target.closest('button[data-mode]');
+  if (!btn) return;
+  state.mode = btn.getAttribute('data-mode');
+  state.menu = false;
+  document.querySelectorAll('#modes button').forEach(function (b) {
+    b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+  });
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
